@@ -1,13 +1,13 @@
 {
   "repoName": "Hide Search Pill (iOS 27)",
-  "author": "b16uyz",
+  "author": "pinguinooo",
   "tweaks": [
     {
-      "id": "b16uyz.hide-search-pill-27",
+      "id": "pinguinooo.hide-search-pill-27",
       "name": "Hide Search Pill (iOS 27)",
       "description": "Hides the Home Screen search pill on iOS 26/27 Liquid Glass SpringBoard. Resolves the home root the 26+ way and matches the pill by isKindOfClass across known class names, with a recursive view-tree fallback. In-memory only \u2014 respring to restore.",
       "version": "1.0.1",
-      "author": "b16uyz",
+      "author": "pinguinooo",
       "symbol": "magnifyingglass",
       "scriptURL": "https://raw.githubusercontent.com/pinguinooo/cyanide-tweaks/main/tweaks/HideSearchPill27.js"
     }
