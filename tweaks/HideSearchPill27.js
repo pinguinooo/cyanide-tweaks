@@ -1,10 +1,10 @@
 // HideSearchPill27.js
-// @param: switch | hideByAlpha | Also fade out (alpha 0) | 1
+// @param: switch | hideByAlpha | Also fade out (alpha 0) | true
 // @param: slider | maxDepth | Search depth | 14 | 6-24
 //
 // Hide the Home Screen Search pill on iOS 26 / 27 (Liquid Glass SpringBoard).
-// Load via Cyanide's QuickLoader (local .js from Files). Reversible: respring
-// to bring the pill back. Applies in memory for the current boot only.
+// Works via Cyanide QuickLoader (local .js) or as a RepoTweaks source entry.
+// Reversible: respring to restore. Applies in memory for the current boot only.
 //
 // Why the stock "Hide Search Pill" fails on 27: it only checks the iOS 18
 // rootFolderController.folderView path and the old SBFolderScrollAccessoryView
@@ -16,7 +16,7 @@
 (function () {
     "use strict";
 
-    var VERSION = "1.0.0";
+    var VERSION = "1.0.1";
 
     function say(m) {
         try { if (typeof log === "function") { log(String(m)); return; } } catch (_) {}
@@ -32,13 +32,12 @@
     }
     function truthy(v) {
         if (typeof v === "number") return v !== 0;
-        if (typeof v === "string") return v !== "" && v !== "0" && v !== "0x0";
+        if (typeof v === "string") { var s = v.toLowerCase(); return s !== "" && s !== "0" && s !== "0x0" && s !== "false" && s !== "no"; }
         return !!v;
     }
     function cls(name) { try { return r_class(name); } catch (_) { return 0; } }
     function msg(obj, sel, a1, a2, a3, a4) { if (!isPtr(obj)) return 0; try { return r_msg2(obj, sel, a1 || 0, a2 || 0, a3 || 0, a4 || 0); } catch (_) { return 0; } }
     function msgM(obj, sel, a1, a2, a3, a4) { if (!isPtr(obj)) return 0; try { return r_msg2_main(obj, sel, a1 || 0, a2 || 0, a3 || 0, a4 || 0); } catch (_) { return 0; } }
-    function ns(s) { try { return r_nsstr(String(s)); } catch (_) { return 0; } }
     function responds(obj, sel) {
         if (!isPtr(obj)) return false;
         try {
@@ -50,8 +49,25 @@
     function count(arr) { if (!isPtr(arr)) return 0; var n = parseInt(msgM(arr, "count")); return isFinite(n) ? n : 0; }
     function at(arr, i) { return msgM(arr, "objectAtIndex:", i); }
 
-    var FADE = (typeof hideByAlpha !== "undefined") ? truthy(hideByAlpha) : true;
-    var MAXDEPTH = (function () { var n = parseInt((typeof maxDepth !== "undefined") ? maxDepth : 14); if (!isFinite(n) || n < 6) n = 6; if (n > 24) n = 24; return n; })();
+    // Param reading: prefer the injected global (QuickLoader / RepoTweaks expose
+    // @param varNames as globals, as in floating_icons.js); fall back to the
+    // documented r_pref_* QuickLoader prefs; then to the hard default.
+    function paramBool(globalVal, key, def) {
+        try { if (typeof globalVal !== "undefined") return truthy(globalVal); } catch (_) {}
+        try { if (typeof r_pref_bool === "function") { var b = r_pref_bool(key); if (b !== undefined && b !== null) return truthy(b); } } catch (_) {}
+        return def;
+    }
+    function paramNum(globalVal, key, def, lo, hi) {
+        var n = def;
+        try { if (typeof globalVal !== "undefined") n = Number(globalVal); } catch (_) {}
+        if (!isFinite(n)) { try { if (typeof r_pref_num === "function") n = Number(r_pref_num(key)); } catch (_) {} }
+        if (!isFinite(n)) n = def;
+        if (n < lo) n = lo; if (n > hi) n = hi;
+        return n;
+    }
+
+    var FADE = paramBool((typeof hideByAlpha !== "undefined") ? hideByAlpha : undefined, "hideByAlpha", true);
+    var MAXDEPTH = paramNum((typeof maxDepth !== "undefined") ? maxDepth : undefined, "maxDepth", 14, 6, 24);
 
     // --- Candidate classes for the home-screen search affordance, across versions.
     var CANDIDATE_NAMES = [
@@ -150,6 +166,6 @@
     if (hiddenCount > 0) {
         say("[HideSearchPill27] SUCCESS: hid " + hiddenCount + " view(s). Respring to restore.");
     } else {
-        say("[HideSearchPill27] Nothing matched. Candidate classes present: " + CANDIDATES.length + ". The pill class on your build may differ — tell me the class names from a view dump and I'll target it exactly.");
+        say("[HideSearchPill27] Nothing matched. Candidate classes present: " + CANDIDATES.length + ". The pill class on your build may differ — run Dump Views and send me the class names and I'll target it exactly.");
     }
 })();
