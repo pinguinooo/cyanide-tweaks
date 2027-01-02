@@ -2,7 +2,6 @@
 // @param: switch | enabled | Enable badge recolor | true
 // @param: switch | whiteText | White number text | true
 // @param: switch | clearBg | Force solid black oval | true
-// @param: slider | refreshSecs | Refresh seconds | 3 | 1-10
 // @param: slider | maxDepth | Search depth | 28 | 10-40
 //
 // Recolor the Home Screen notification badges to BLACK with WHITE text on
@@ -21,7 +20,7 @@
 
 (function () {
     "use strict";
-    var VERSION = "1.0.0";
+    var VERSION = "1.0.1";
 
     function say(m){ try{ if(typeof log==="function"){ log(String(m)); return; } }catch(_){}
         try{ if(typeof console!=="undefined"&&console.log) console.log(String(m)); }catch(_){} }
@@ -52,7 +51,6 @@
     var ENABLED   = paramBool((typeof enabled    !=="undefined")?enabled    :undefined,"enabled",true);
     var WHITETEXT = paramBool((typeof whiteText  !=="undefined")?whiteText  :undefined,"whiteText",true);
     var CLEARBG   = paramBool((typeof clearBg    !=="undefined")?clearBg    :undefined,"clearBg",true);
-    var REFRESH   = paramNum ((typeof refreshSecs!=="undefined")?refreshSecs:undefined,"refreshSecs",3,1,10);
     var MAXDEPTH  = paramNum ((typeof maxDepth   !=="undefined")?maxDepth   :undefined,"maxDepth",28,10,40);
 
     if(!ENABLED){ say("[BadgeRecolor27] Disabled by setting; nothing to do."); return; }
@@ -92,7 +90,7 @@
     }
 
     // Bounded sweep of the home subtree; recolor each badge found.
-    var visited, CAP=16000, painted;
+    var visited, CAP=9000, painted;
     function sweep(view,depth){
         if(!isPtr(view)||depth>MAXDEPTH||visited>CAP) return;
         visited++;
@@ -125,12 +123,14 @@
         }catch(e){ say("[BadgeRecolor27] pass error: "+e); }
     }
 
-    // first pass now, then keep re-applying as badges redraw
+    // One pass now, plus two delayed one-shots to catch badges that load a beat
+    // later (after the first Home Screen layout). NO repeating timer -> no freeze.
+    // Badges that change afterward won't repaint until you re-apply the tweak.
     pass();
     if(BADGES.length===0){
         say("[BadgeRecolor27] No badge classes matched on this build. Run Dump Views and send me the class name of a badge bubble and I'll target it exactly.");
     } else {
-        say("[BadgeRecolor27] First pass painted "+painted+" badge(s). Refreshing every "+REFRESH+"s. Respring to restore.");
+        say("[BadgeRecolor27] First pass painted "+painted+" badge(s). Two more one-shot passes queued; no repeating loop. Respring to restore.");
     }
-    try{ if(typeof setInterval==="function") setInterval(pass, Math.round(REFRESH*1000)); }catch(_){}
+    try{ if(typeof setTimeout==="function"){ setTimeout(pass,1500); setTimeout(pass,4500); } }catch(_){}
 })();
