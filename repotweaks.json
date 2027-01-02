@@ -10,15 +10,6 @@
       "author": "pinguinooo",
       "symbol": "magnifyingglass",
       "scriptURL": "https://raw.githubusercontent.com/pinguinooo/cyanide-tweaks/main/tweaks/HideSearchPill27.js"
-    },
-    {
-      "id": "pinguinooo.badge-recolor-27",
-      "name": "Black Badges (iOS 27)",
-      "description": "Recolors Home Screen notification badges to black with white text on iOS 26/27. Finds the badge views from the home root and repaints the oval and number with a few one-shot passes (no repeating timer, so it won't hitch SpringBoard). Experimental on 27's glass material. In-memory only \u2014 respring to restore.",
-      "version": "1.0.1",
-      "author": "pinguinooo",
-      "symbol": "app.badge",
-      "scriptURL": "https://raw.githubusercontent.com/pinguinooo/cyanide-tweaks/main/tweaks/BadgeRecolor27.js"
     }
   ]
 }
